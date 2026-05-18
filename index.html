@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chess For Kids (CFK) — Akademi Catur Kanak-Kanak Ipoh, Perak</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Nunito', sans-serif; color: #1a1a2e; overflow-x: hidden; }
+    h1,h2,h3,h4,h5,h6 { font-family: 'Poppins', sans-serif; }
+
+    .chess-bg {
+      background-image:
+        linear-gradient(45deg, rgba(255,255,255,0.04) 25%, transparent 25%),
+        linear-gradient(-45deg, rgba(255,255,255,0.04) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, rgba(255,255,255,0.04) 75%),
+        linear-gradient(-45deg, transparent 75%, rgba(255,255,255,0.04) 75%);
+      background-size: 56px 56px;
+      background-position: 0 0, 0 28px, 28px -28px, -28px 0px;
+    }
+
+    .hero-grad { background: linear-gradient(140deg, #0a2d75 0%, #1E63D5 55%, #1247b8 100%); }
+
+    .txt-yellow {
+      background: linear-gradient(135deg, #F5C400, #ffd740);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+
+    @keyframes floatA { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-18px)} }
+    @keyframes floatB { 0%,100%{transform:translateY(0) rotate(0deg)} 50%{transform:translateY(-14px) rotate(4deg)} }
+    @keyframes floatC { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-22px)} }
+    .fa { animation: floatA 5s ease-in-out infinite; }
+    .fb { animation: floatB 7s ease-in-out 1.5s infinite; }
+    .fc { animation: floatC 9s ease-in-out 3s infinite; }
+
+    .btn-y {
+      display: inline-block; text-decoration: none; cursor: pointer; border: none;
+      background: linear-gradient(135deg, #F5C400, #ffd740);
+      color: #0a2d75; font-family: 'Poppins',sans-serif; font-weight: 700;
+      padding: 14px 32px; border-radius: 50px; font-size: 16px;
+      box-shadow: 0 8px 28px rgba(245,196,0,.45);
+      transition: transform .22s cubic-bezier(.34,1.56,.64,1), box-shadow .22s ease;
+    }
+    .btn-y:hover { transform: translateY(-3px) scale(1.02); box-shadow: 0 14px 36px rgba(245,196,0,.55); }
+    .btn-y:active { transform: scale(.97); }
+
+    .btn-o {
+      display: inline-block; text-decoration: none; cursor: pointer;
+      background: transparent; color: white; font-family: 'Poppins',sans-serif; font-weight: 700;
+      padding: 13px 32px; border-radius: 50px; font-size: 16px;
+      border: 2px solid rgba(255,255,255,.45);
+      transition: transform .22s cubic-bezier(.34,1.56,.64,1), background .2s, border-color .2s;
+    }
+    .btn-o:hover { transform: translateY(-3px); background: rgba(255,255,255,.1); border-color: white; }
+
+    .btn-b {
+      display: inline-block; text-decoration: none; cursor: pointer; border: none;
+      background: linear-gradient(135deg, #1E63D5, #1247b8);
+      color: white; font-family: 'Poppins',sans-serif; font-weight: 700;
+      padding: 14px 32px; border-radius: 50px; font-size: 16px;
+      box-shadow: 0 8px 28px rgba(30,99,213,.35);
+      transition: transform .22s cubic-bezier(.34,1.56,.64,1), box-shadow .22s;
+    }
+    .btn-b:hover { transform: translateY(-3px) scale(1.02); box-shadow: 0 14px 36px rgba(30,99,213,.45); }
+
+    .btn-g {
+      display: inline-block; text-decoration: none; cursor: pointer; border: none;
+      background: linear-gradient(135deg, #8CC63E, #6fa82f);
+      color: white; font-family: 'Poppins',sans-serif; font-weight: 700;
+      padding: 14px 32px; border-radius: 50px; font-size: 16px;
+      box-shadow: 0 8px 28px rgba(140,198,62,.35);
+      transition: transform .22s cubic-bezier(.34,1.56,.64,1), box-shadow .22s;
+    }
+    .btn-g:hover { transform: translateY(-3px) scale(1.02); box-shadow: 0 14px 36px rgba(140,198,62,.45); }
+
+    .card {
+      background: white; border-radius: 24px;
+      box-shadow: 0 4px 24px rgba(30,99,213,.07), 0 1px 4px rgba(0,0,0,.04);
+      transition: transform .3s cubic-bezier(.34,1.56,.64,1), box-shadow .3s ease;
+    }
+    .card:hover { transform: translateY(-8px); box-shadow: 0 20px 56px rgba(30,99,213,.14), 0 4px 12px rgba(0,0,0,.06); }
+
+    .nav-link {
+      font-family: 'Poppins',sans-serif; font-weight: 600; font-size: 15px;
+      text-decoration: none; color: white; position: relative;
+      transition: color .2s ease;
+    }
+    .nav-link::after {
+      content: ''; position: absolute; bottom: -4px; left: 0;
+      width: 0; height: 2px; background: #F5C400; border-radius: 2px;
+      transition: width .3s cubic-bezier(.34,1.56,.64,1);
+    }
+    .nav-link:hover::after { width: 100%; }
+    .nav-link:hover { color: #F5C400; }
+    .nav-link.dark { color: #1a1a2e; }
+    .nav-link.dark::after { background: #1E63D5; }
+    .nav-link.dark:hover { color: #1E63D5; }
+
+    .section-tag {
+      display: inline-block; border-radius: 50px;
+      font-family: 'Poppins',sans-serif; font-size: 13px; font-weight: 700;
+      letter-spacing: .08em; text-transform: uppercase; padding: 6px 20px; margin-bottom: 16px;
+    }
+
+    .form-input {
+      width: 100%; padding: 14px 18px; border: 2px solid #E5E7EB; border-radius: 12px;
+      font-family: 'Nunito',sans-serif; font-size: 15px; color: #1a1a2e; outline: none; background: white;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .form-input:focus { border-color: #1E63D5; box-shadow: 0 0 0 4px rgba(30,99,213,.1); }
+    .form-input::placeholder { color: #9CA3AF; }
+
+    /* Responsive */
+    .grid-hero { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 24px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 28px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; }
+    .grid-footer { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 60px; }
+
+    @media (max-width: 1024px) {
+      .grid-4 { grid-template-columns: repeat(2,1fr); }
+      .grid-footer { grid-template-columns: 1fr 1fr; gap: 40px; }
+    }
+    @media (max-width: 768px) {
+      .grid-hero { grid-template-columns: 1fr; gap: 40px; }
+      .grid-3 { grid-template-columns: 1fr; }
+      .grid-2 { grid-template-columns: 1fr; gap: 40px; }
+      .hero-right { display: none; }
+      .h1-size { font-size: 42px !important; }
+      .h2-size { font-size: 36px !important; }
+      .stats-grid { grid-template-columns: repeat(2,1fr) !important; gap: 32px !important; }
+      .steps-grid { grid-template-columns: 1fr !important; }
+      .step-line { display: none !important; }
+      .reg-grid { grid-template-columns: 1fr !important; }
+      .prog-sel { grid-template-columns: 1fr !important; }
+      .nav-desktop { display: none !important; }
+      .nav-cta { display: none !important; }
+      .mob-menu-btn { display: flex !important; }
+      .grid-footer { grid-template-columns: 1fr 1fr; gap: 32px; }
+      .footer-brand-col { grid-column: span 2; }
+      .grid-feat { grid-template-columns: 1fr !important; }
+      .grid-sched { grid-template-columns: 1fr !important; }
+      .fees-grid { grid-template-columns: 1fr !important; }
+    }
+    @media (max-width: 480px) {
+      .grid-4 { grid-template-columns: 1fr; }
+      .grid-footer { grid-template-columns: 1fr; }
+      .footer-brand-col { grid-column: span 1; }
+    }
+
+    @keyframes fadeUp { from{opacity:0;transform:translateY(28px)} to{opacity:1;transform:translateY(0)} }
+    .reveal { opacity: 0; transform: translateY(28px); transition: opacity .65s cubic-bezier(.34,1.56,.64,1), transform .65s cubic-bezier(.34,1.56,.64,1); }
+    .reveal.in { opacity: 1; transform: translateY(0); }
+
+    /* Mobile menu */
+    .mob-menu-btn { display: none; flex-direction: column; gap: 5px; cursor: pointer; padding: 4px; background: none; border: none; }
+    .mob-menu-btn span { display: block; width: 24px; height: 2px; background: white; border-radius: 2px; transition: all .25s ease; }
+    .mob-menu-btn.dark span { background: #1a1a2e; }
+    #mob-nav { display: none; position: fixed; inset: 0; background: #0a2d75; z-index: 999; flex-direction: column; align-items: center; justify-content: center; gap: 32px; }
+    #mob-nav.open { display: flex; }
+    #mob-nav a { font-family: 'Poppins',sans-serif; font-weight: 700; font-size: 28px; color: white; text-decoration: none; }
+    #mob-nav a:hover { color: #F5C400; }
+    #mob-close { position: absolute; top: 24px; right: 24px; background: none; border: none; color: white; font-size: 36px; cursor: pointer; }
+  </style>
+</head>
+<body>
+
+<!-- MOBILE MENU -->
+<div id="mob-nav">
+  <button id="mob-close" onclick="document.getElementById('mob-nav').classList.remove('open')">✕</button>
+  <a href="#programs" onclick="document.getElementById('mob-nav').classList.remove('open')">Program</a>
+  <a href="#jadual" onclick="document.getElementById('mob-nav').classList.remove('open')">Jadual</a>
+  <a href="#yuran" onclick="document.getElementById('mob-nav').classList.remove('open')">Yuran</a>
+  <a href="#testimonials" onclick="document.getElementById('mob-nav').classList.remove('open')">Testimoni</a>
+  <a href="#contact" onclick="document.getElementById('mob-nav').classList.remove('open')">Hubungi</a>
+  <a href="#register" class="btn-y" onclick="document.getElementById('mob-nav').classList.remove('open')" style="margin-top:8px">Register Free</a>
+</div>
+
+<!-- NAV -->
+<nav id="navbar" style="position:fixed;top:0;left:0;right:0;z-index:1000;padding:18px 0;transition:all .3s ease;">
+  <div style="max-width:1200px;margin:0 auto;padding:0 28px;display:flex;align-items:center;justify-content:space-between;">
+    <a href="#" style="display:flex;align-items:center;gap:10px;text-decoration:none;">
+      <img src="LOGOCFK.jpeg" alt="Chess For Kids" style="height:56px;width:auto;border-radius:10px;mix-blend-mode:screen;">
+    </a>
+    <div class="nav-desktop" style="display:flex;align-items:center;gap:28px;">
+      <a href="#programs" class="nav-link">Program</a>
+      <a href="#jadual" class="nav-link">Jadual</a>
+      <a href="#yuran" class="nav-link">Yuran</a>
+      <a href="#testimonials" class="nav-link">Testimoni</a>
+      <a href="#contact" class="nav-link">Hubungi</a>
+    </div>
+    <div style="display:flex;align-items:center;gap:14px;">
+      <a href="#register" class="btn-y nav-cta" style="font-size:14px;padding:11px 24px;">Register Free ✦</a>
+      <button class="mob-menu-btn" id="mob-btn" onclick="document.getElementById('mob-nav').classList.add('open')" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- ═══════════════════════════ HERO ═══════════════════════════ -->
+<section class="hero-grad chess-bg" style="position:relative;min-height:100vh;display:flex;align-items:center;overflow:hidden;padding:120px 0 100px;">
+  <!-- Glow blobs -->
+  <div style="position:absolute;top:8%;right:12%;width:420px;height:420px;background:radial-gradient(circle,rgba(245,196,0,.14) 0%,transparent 70%);border-radius:50%;pointer-events:none;"></div>
+  <div style="position:absolute;bottom:15%;left:6%;width:320px;height:320px;background:radial-gradient(circle,rgba(140,198,62,.13) 0%,transparent 70%);border-radius:50%;pointer-events:none;"></div>
+
+  <!-- Floating chess pieces -->
+  <div class="fa" style="position:absolute;top:14%;left:7%;font-size:64px;opacity:.12;pointer-events:none;user-select:none;">♔</div>
+  <div class="fb" style="position:absolute;top:62%;left:12%;font-size:44px;opacity:.1;pointer-events:none;user-select:none;">♜</div>
+  <div class="fc" style="position:absolute;top:18%;right:7%;font-size:52px;opacity:.12;pointer-events:none;user-select:none;">♛</div>
+  <div class="fa" style="position:absolute;bottom:22%;right:10%;font-size:38px;opacity:.1;pointer-events:none;user-select:none;animation-delay:2s;">♞</div>
+  <div class="fb" style="position:absolute;top:42%;left:4%;font-size:34px;opacity:.08;pointer-events:none;user-select:none;animation-delay:4s;">♗</div>
+
+  <div style="max-width:1200px;margin:0 auto;padding:0 28px;width:100%;">
+    <div class="grid-hero">
+      <!-- Left -->
+      <div style="position:relative;z-index:2;">
+        <div style="display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.12);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.2);border-radius:50px;padding:8px 20px;margin-bottom:28px;">
+          <span style="font-size:15px;">🏆</span>
+          <span style="font-family:'Poppins',sans-serif;font-size:12px;font-weight:700;color:rgba(255,255,255,.9);letter-spacing:.07em;text-transform:uppercase;">Akademi Catur Kanak-Kanak Ipoh, Perak</span>
+        </div>
+
+        <h1 class="h1-size" style="font-size:62px;font-weight:900;line-height:1.07;letter-spacing:-.03em;color:white;margin-bottom:24px;">
+          Building<br>
+          <span class="txt-yellow">Champions,</span><br>
+          One Move at a Time
+        </h1>
+
+        <p style="font-size:18px;line-height:1.75;color:rgba(255,255,255,.78);margin-bottom:40px;max-width:480px;">
+          Kelas catur yang menyeronokkan & berstruktur untuk kanak-kanak bermula usia 5 tahun. Kami mengajar pemikiran kritis, keyakinan diri & semangat berpasukan — melalui permainan terhebat di dunia.
+        </p>
+
+        <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+          <a href="#register" class="btn-y">Start Free Trial 🎯</a>
+          <a href="#programs" class="btn-o">Explore Programs</a>
+        </div>
+
+        <!-- Social proof -->
+        <div style="display:flex;align-items:center;gap:20px;margin-top:48px;padding-top:40px;border-top:1px solid rgba(255,255,255,.15);flex-wrap:wrap;">
+          <div style="display:flex;">
+            <div style="width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#F5C400,#ffd740);border:2px solid rgba(255,255,255,.5);display:flex;align-items:center;justify-content:center;font-size:18px;">👦</div>
+            <div style="width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#8CC63E,#a8dc5a);border:2px solid rgba(255,255,255,.5);display:flex;align-items:center;justify-content:center;font-size:18px;margin-left:-12px;">👧</div>
+            <div style="width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#4A8AFF,#1E63D5);border:2px solid rgba(255,255,255,.5);display:flex;align-items:center;justify-content:center;font-size:18px;margin-left:-12px;">🧒</div>
+            <div style="width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#ff7eb3,#ff6b6b);border:2px solid rgba(255,255,255,.5);display:flex;align-items:center;justify-content:center;font-size:18px;margin-left:-12px;">👦</div>
+          </div>
+          <div>
+            <div style="color:#F5C400;font-size:17px;letter-spacing:2px;">★★★★★</div>
+            <p style="font-size:14px;color:rgba(255,255,255,.7);margin-top:2px;"><strong style="color:white;">500+ happy students</strong> and counting</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right -->
+      <div class="hero-right" style="position:relative;z-index:2;display:flex;justify-content:center;align-items:center;">
+        <div style="position:absolute;width:460px;height:460px;border-radius:50%;background:radial-gradient(circle,rgba(245,196,0,.18) 0%,transparent 70%);"></div>
+        <div style="position:absolute;width:380px;height:380px;border-radius:50%;border:1px solid rgba(255,255,255,.1);"></div>
+        <div style="position:absolute;width:300px;height:300px;border-radius:50%;border:1px solid rgba(255,255,255,.07);"></div>
+
+        <div class="fa" style="position:relative;z-index:3;">
+          <img src="LOGOCFK.jpeg" alt="CFK" style="width:320px;height:auto;border-radius:24px;mix-blend-mode:screen;filter:drop-shadow(0 0 40px rgba(245,196,0,.3));">
+        </div>
+
+        <!-- Floating badges -->
+        <div class="fb" style="position:absolute;top:8%;right:0;background:white;border-radius:16px;padding:12px 18px;box-shadow:0 8px 32px rgba(0,0,0,.16);">
+          <div style="font-family:'Poppins',sans-serif;font-size:22px;font-weight:800;color:#1E63D5;">500+</div>
+          <div style="font-size:13px;color:#9CA3AF;font-weight:600;">Students</div>
+        </div>
+        <div class="fc" style="position:absolute;bottom:12%;left:0;background:white;border-radius:16px;padding:12px 18px;box-shadow:0 8px 32px rgba(0,0,0,.16);">
+          <div style="font-size:24px;margin-bottom:4px;">🏆</div>
+          <div style="font-family:'Poppins',sans-serif;font-size:13px;font-weight:700;color:#1a1a2e;">50+ Wins</div>
+        </div>
+        <div class="fa" style="position:absolute;top:50%;right:-16px;background:linear-gradient(135deg,#F5C400,#ffd740);border-radius:16px;padding:12px 18px;box-shadow:0 8px 24px rgba(245,196,0,.45);animation-delay:3s;">
+          <div style="font-family:'Poppins',sans-serif;font-size:22px;font-weight:800;color:#0a2d75;">5 ★</div>
+          <div style="font-size:12px;color:#1247b8;font-weight:700;">Rating</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Wave bottom -->
+  <div style="position:absolute;bottom:0;left:0;right:0;height:72px;overflow:hidden;">
+    <svg viewBox="0 0 1440 72" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;" preserveAspectRatio="none">
+      <path d="M0,36 C480,72 960,0 1440,36 L1440,72 L0,72 Z" fill="white"/>
+    </svg>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ TRUST BAR ═══════════════════════════ -->
+<section style="background:white;padding:36px 0;border-bottom:1px solid #F3F4F6;">
+  <div style="max-width:1200px;margin:0 auto;padding:0 28px;text-align:center;">
+    <p style="font-family:'Poppins',sans-serif;font-size:12px;font-weight:700;color:#9CA3AF;letter-spacing:.1em;text-transform:uppercase;margin-bottom:20px;">Dipercayai oleh ibu bapa seluruh Perak</p>
+    <div style="display:flex;align-items:center;justify-content:center;gap:40px;flex-wrap:wrap;opacity:.45;">
+      <span style="font-family:'Poppins',sans-serif;font-size:17px;font-weight:700;color:#374151;">Ipoh</span>
+      <span style="color:#D1D5DB;">✦</span>
+      <span style="font-family:'Poppins',sans-serif;font-size:17px;font-weight:700;color:#374151;">Klebang</span>
+      <span style="color:#D1D5DB;">✦</span>
+      <span style="font-family:'Poppins',sans-serif;font-size:17px;font-weight:700;color:#374151;">Tambun</span>
+      <span style="color:#D1D5DB;">✦</span>
+      <span style="font-family:'Poppins',sans-serif;font-size:17px;font-weight:700;color:#374151;">Chemor</span>
+      <span style="color:#D1D5DB;">✦</span>
+      <span style="font-family:'Poppins',sans-serif;font-size:17px;font-weight:700;color:#374151;">Perak</span>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ WHY CHESS ═══════════════════════════ -->
+<section id="about" style="background:white;padding:100px 0;">
+  <div style="max-width:1200px;margin:0 auto;padding:0 28px;">
+    <div style="text-align:center;margin-bottom:60px;" class="reveal">
+      <span class="section-tag" style="background:#EBF2FF;color:#1E63D5;">Why Chess?</span>
+      <h2 class="h2-size" style="font-size:48px;font-weight:800;color:#1a1a2e;letter-spacing:-.03em;line-height:1.1;margin-bottom:16px;">More Than Just a Game</h2>
+      <p style="font-size:18px;line-height:1.75;color:#6B7280;max-width:540px;margin:0 auto;">Chess isn't just moves on a board — it's a powerful tool for developing brilliant young minds.</p>
+    </div>
+
+    <div class="grid-4">
+      <div class="card reveal" style="padding:32px 26px;text-align:center;">
+        <div style="width:70px;height:70px;background:linear-gradient(135deg,#1E63D5,#4A8AFF);border-radius:20px;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;font-size:30px;box-shadow:0 8px 24px rgba(30,99,213,.3);">🧠</div>
+        <h3 style="font-size:19px;font-weight:700;color:#1a1a2e;margin-bottom:10px;">Critical Thinking</h3>
+        <p style="font-size:14px;line-height:1.7;color:#6B7280;">Kids learn to analyze situations, plan ahead, and make smart decisions under pressure.</p>
+      </div>
+      <div class="card reveal" style="padding:32px 26px;text-align:center;background:linear-gradient(135deg,#FFFBE6,#fff9d6);">
+        <div style="width:70px;height:70px;background:linear-gradient(135deg,#F5C400,#ffd740);border-radius:20px;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;font-size:30px;box-shadow:0 8px 24px rgba(245,196,0,.38);">💪</div>
+        <h3 style="font-size:19px;font-weight:700;color:#1a1a2e;margin-bottom:10px;">Builds Confidence</h3>
+        <p style="font-size:14px;line-height:1.7;color:#6B7280;">Each victory and lesson builds self-esteem and teaches children to believe in themselves.</p>
+      </div>
+      <div class="card reveal" style="padding:32px 26px;text-align:center;background:linear-gradient(135deg,#f0fae3,#ebfad6);">
+        <div style="width:70px;height:70px;background:linear-gradient(135deg,#8CC63E,#a8dc5a);border-radius:20px;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;font-size:30px;box-shadow:0 8px 24px rgba(140,198,62,.32);">🎯</div>
+        <h3 style="font-size:19px;font-weight:700;color:#1a1a2e;margin-bottom:10px;">Focus & Discipline</h3>
+        <p style="font-size:14px;line-height:1.7;color:#6B7280;">Chess trains patience and concentration — skills that transfer directly to academic success.</p>
+      </div>
+      <div class="card reveal" style="padding:32px 26px;text-align:center;background:linear-gradient(135deg,#fff0f0,#ffe8e8);">
+        <div style="width:70px;height:70px;background:linear-gradient(135deg,#ff6b6b,#ff8e53);border-radius:20px;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;font-size:30px;box-shadow:0 8px 24px rgba(255,107,107,.3);">🤝</div>
+        <h3 style="font-size:19px;font-weight:700;color:#1a1a2e;margin-bottom:10px;">Sportsmanship</h3>
+        <p style="font-size:14px;line-height:1.7;color:#6B7280;">Children learn to win gracefully and lose with dignity — values that last a lifetime.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ STATS ═══════════════════════════ -->
+<section style="background:linear-gradient(140deg,#0a2d75 0%,#1E63D5 100%);padding:80px 0;position:relative;overflow:hidden;">
+  <div class="chess-bg" style="position:absolute;inset:0;opacity:.05;"></div>
+  <div style="max-width:1200px;margin:0 auto;padding:0 28px;position:relative;z-index:2;">
+    <div class="stats-grid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:40px;text-align:center;">
+      <div class="reveal">
+        <div style="font-family:'Poppins',sans-serif;font-size:56px;font-weight:900;color:#F5C400;letter-spacing:-.03em;line-height:1;">500+</div>
+        <div style="font-size:16px;color:rgba(255,255,255,.75);margin-top:8px;font-weight:600;">Pelajar Berdaftar</div>
+      </div>
+      <div class="reveal">
+        <div style="font-family:'Poppins',sans-serif;font-size:56px;font-weight:900;color:#F5C400;letter-spacing:-.03em;line-height:1;">17</div>
+        <div style="font-size:16px;color:rgba(255,255,255,.75);margin-top:8px;font-weight:600;">Tahun Pengalaman</div>
+      </div>
+      <div class="reveal">
+        <div style="font-family:'Poppins',sans-serif;font-size:56px;font-weight:900;color:#F5C400;letter-spacing:-.03em;line-height:1;">3</div>
+        <div style="font-size:16px;color:rgba(255,255,255,.75);margin-top:8px;font-weight:600;">Cawangan Aktif</div>
+      </div>
+      <div class="reveal">
+        <div style="font-family:'Poppins',sans-serif;font-size:56px;font-weight:900;color:#F5C400;letter-spacing:-.03em;line-height:1;">≤10</div>
+        <div style="font-size:16px;color:rgba(255,255,255,.75);margin-top:8px;font-weight:600;">Pelajar Per Kelas</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ PROGRAMS ═══════════════════════════ -->
+<section id="programs" style="background:#F8FAFF;padding:100px 0;">
+  <div style="max-width:1200px;margin:0 auto;padding:0 28px;">
+    <div style="text-align:center;margin-bottom:60px;" class="reveal">
+      <span class="section-tag" style="background:#f0fae3;color:#6fa82f;">Our Programs</span>
+      <h2 class="h2-size" style="font-size:48px;font-weight:800;color:#1a1a2e;letter-spacing:-.03em;line-height:1.1;margin-bottom:16px;">A Program for Every Level</h2>
+      <p style="font-size:18px;line-height:1.75;color:#6B7280;max-width:540px;margin:0 auto;">From complete beginners to tournament competitors — we have the right program for your child.</p>
+    </div>
+
+    <div class="grid-3">
+      <!-- Pawn -->
+      <div class="card reveal" style="overflow:hidden;">
+        <div style="background:linear-gradient(135deg,#1E63D5,#4A8AFF);padding:36px 30px;position:relative;overflow:hidden;">
+          <div style="position:absolute;top:-24px;right:-24px;font-size:110px;opacity:.1;line-height:1;pointer-events:none;">♙</div>
+          <span style="display:inline-block;background:rgba(255,255,255,.2);color:white;font-family:'Poppins',sans-serif;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:5px 16px;border-radius:50px;margin-bottom:14px;">Beginner</span>
+          <h3 style="font-size:26px;font-weight:800;color:white;margin-bottom:6px;">Pawn Program</h3>
+          <p style="color:rgba(255,255,255,.75);font-size:15px;">Ages 5 – 8 years</p>
+        </div>
+        <div style="padding:30px;">
+          <p style="font-size:15px;line-height:1.75;color:#6B7280;margin-bottom:24px;">A playful introduction to chess. Kids learn the basics through fun games, stories, and activities designed for young minds.</p>
+          <ul style="list-style:none;padding:0;margin-bottom:28px;">
+            <li style="display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid #F3F4F6;font-size:15px;color:#374151;font-weight:600;">
+              <span style="width:22px;height:22px;background:#EBF2FF;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;color:#1E63D5;flex-shrink:0;">✓</span>Board setup & piece movement
+            </li>
+            <li style="display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid #F3F4F6;font-size:15px;color:#374151;font-weight:600;">
+              <span style="width:22px;height:22px;background:#EBF2FF;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;color:#1E63D5;flex-shrink:0;">✓</span>Basic tactics & fun puzzles
+            </li>
+            <li style="display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid #F3F4F6;font-size:15px;color:#374151;font-weight:600;">
+              <span style="width:22px;height:22px;background:#EBF2FF;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;color:#1E63D5;flex-shrink:0;">✓</span>Fun mini tournaments
+            </li>
+            <li style="display:flex;align-items:center;gap:12px;padding:9px 0;font-size:15px;color:#374151;font-weight:600;">
+              <span style="width:22px;height:22px;background:#EBF2FF;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;color:#1E63D5;flex-shrink:0;">✓</span>Certificate of completion
+            </li>
+          </ul>
+          <a href="#register" class="btn-b" style="display:block;text-align:center;width:100%;">Enrol Now</a>
+        </div>
+      </div>
+
+      <!-- Knight - Featured -->
+      <div class="card reveal" style="overflow:hidden;box-shadow:0 16px 56px rgba(245,196,0,.2),0 4px 16px rgba(0,0,0,.08);position:relative;">
+        <div style="position:absolute;top:0;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,#F5C400,#ffd740);color:#0a2d75;font-family:'Poppins',sans-serif;font-size:11px;font-weight:800;padding:6px 22px;border-radius:0 0 14px 14px;letter-spacing:.08em;text-transform:uppercase;z-index:10;white-space:nowrap;">Most Popular ✦</div>
+        <div style="background:linear-gradient(135deg,#F5C400,#ffd740);padding:48px 30px 36px;position:relative;overflow:hidden;">
+          <div style="position:absolute;top:-24px;right:-24px;font-size:110px;opacity:.1;line-height:1;pointer-events:none;">♞</div>
+          <span style="display:inline-block;background:rgba(13,58,142,.18);color:#0a2d75;font-family:'Poppins',sans-serif;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:5px 16px;border-radius:50px;margin-bottom:14px;">Intermediate</span>
+          <h3 style="font-size:26px;font-weight:800;color:#0a2d75;margin-bottom:6px;">Knight Program</h3>
+          <p style="color:rgba(10,45,117,.65);font-size:15px;">Ages 9 – 12 years</p>
+        </div>
+        <div style="padding:30px;">
+          <p style="font-size:15px;line-height:1.75;color:#6B7280;margin-bottom:24px;">Deeper strategy and competition prep. Students master openings, middlegame plans, and endgame techniques.</p>
+          <ul style="list-style:none;padding:0;margin-bottom:28px;">
+            <li style="display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid #F3F4F6;font-size:15px;color:#374151;font-weight:600;">
+              <span style="width:22px;height:22px;background:#FFFBE6;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;color:#D4A900;flex-shrink:0;">✓</span>Opening principles & repertoire
+            </li>
+            <li style="display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid #F3F4F6;font-size:15px;color:#374151;font-weight:600;">
+              <span style="width:22px;height:22px;background:#FFFBE6;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;color:#D4A900;flex-shrink:0;">✓</span>Tactical patterns & combinations
+            </li>
+            <li style="display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid #F3F4F6;font-size:15px;color:#374151;font-weight:600;">
+              <span style="width:22px;height:22px;background:#FFFBE6;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;color:#D4A900;flex-shrink:0;">✓</span>Tournament preparation
+            </li>
+            <li style="display:flex;align-items:center;gap:12px;padding:9px 0;font-size:15px;color:#374151;font-weight:600;">
+              <span style="width:22px;height:22px;background:#FFFBE6;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;color:#D4A900;flex-shrink:0;">✓</span>Monthly rated games
+            </li>
+          </ul>
+          <a href="#register" class="btn-y" style="display:block;text-align:center;width:100%;">Enrol Now</a>
+        </div>
+      </div>
+
+      <!-- King -->
+      <div class="card reveal" style="overflow:hidden;">
+        <div style="background:linear-gradient(135deg,#8CC63E,#a8dc5a);padding:36px 30px;position:relative;overflow:hidden;">
+          <div style="position:absolute;top:-24px;right:-24px;font-size:110px;opacity:.1;line-height:1;pointer-events:none;">♔</div>
+          <span style="display:inline-block;background:rgba(255,255,255,.22);color:white;font-family:'Poppins',sans-serif;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:5px 16px;border-radius:50px;margin-bottom:14px;">Advanced</span>
+          <h3 style="font-size:26px;font-weight:800;color:white;margin-bottom:6px;">King Program</h3>
+          <p style="color:rgba(255,255,255,.78);font-size:15px;">Ages 13 – 17 years</p>
+        </div>
+        <div style="padding:30px;">
+          <p style="font-size:15px;line-height:1.75;color:#6B7280;margin-bottom:24px;">Elite-level training for serious competitors. Our advanced students represent Malaysia in national and regional championships.</p>
+          <ul style="list-style:none;padding:0;margin-bottom:28px;">
+            <li style="display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid #F3F4F6;font-size:15px;color:#374151;font-weight:600;">
+              <span style="width:22px;height:22px;background:#f0fae3;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;color:#6fa82f;flex-shrink:0;">✓</span>Advanced endgame theory
+            </li>
+            <li style="display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid #F3F4F6;font-size:15px;color:#374151;font-weight:600;">
+              <span style="width:22px;height:22px;background:#f0fae3;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;color:#6fa82f;flex-shrink:0;">✓</span>Positional chess mastery
+            </li>
+            <li style="display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid #F3F4F6;font-size:15px;color:#374151;font-weight:600;">
+              <span style="width:22px;height:22px;background:#f0fae3;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;color:#6fa82f;flex-shrink:0;">✓</span>National tournament team
+            </li>
+            <li style="display:flex;align-items:center;gap:12px;padding:9px 0;font-size:15px;color:#374151;font-weight:600;">
+              <span style="width:22px;height:22px;background:#f0fae3;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;color:#6fa82f;flex-shrink:0;">✓</span>Personal coaching sessions
+            </li>
+          </ul>
+          <a href="#register" class="btn-g" style="display:block;text-align:center;width:100%;">Enrol Now</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ KEISTIMEWAAN CFK ═══════════════════════════ -->
+<section id="keistimewaan" style="background:white;padding:100px 0;">
+  <div style="max-width:1200px;margin:0 auto;padding:0 28px;">
+    <div style="text-align:center;margin-bottom:60px;" class="reveal">
+      <span class="section-tag" style="background:#FFFBE6;color:#D4A900;">Kenapa Pilih CFK?</span>
+      <h2 class="h2-size" style="font-size:48px;font-weight:800;color:#1a1a2e;letter-spacing:-.03em;line-height:1.1;margin-bottom:16px;">Keistimewaan Chess For Kids</h2>
+      <p style="font-size:18px;line-height:1.75;color:#6B7280;max-width:580px;margin:0 auto;">Bukan sekadar kelas catur biasa — CFK menawarkan pengalaman pembelajaran yang tersusun, berkesan dan menyeronokkan.</p>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:24px;" class="grid-feat">
+      <div class="card reveal" style="padding:32px 28px;">
+        <div style="width:64px;height:64px;background:linear-gradient(135deg,#1E63D5,#4A8AFF);border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:28px;margin-bottom:20px;box-shadow:0 8px 20px rgba(30,99,213,.28);">👥</div>
+        <h3 style="font-size:18px;font-weight:700;color:#1a1a2e;margin-bottom:10px;">Kelas Kumpulan Kecil</h3>
+        <p style="font-size:14px;line-height:1.7;color:#6B7280;">Maksimum <strong style="color:#1E63D5;">10 pelajar</strong> setiap sesi — perhatian coach lebih fokus pada setiap anak.</p>
+      </div>
+      <div class="card reveal" style="padding:32px 28px;">
+        <div style="width:64px;height:64px;background:linear-gradient(135deg,#F5C400,#ffd740);border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:28px;margin-bottom:20px;box-shadow:0 8px 20px rgba(245,196,0,.35);">🏅</div>
+        <h3 style="font-size:18px;font-weight:700;color:#1a1a2e;margin-bottom:10px;">Coach Berpengalaman</h3>
+        <p style="font-size:14px;line-height:1.7;color:#6B7280;"><strong style="color:#D4A900;">17 tahun</strong> pengalaman mengajar catur kepada kanak-kanak. Kaedah terbukti berkesan.</p>
+      </div>
+      <div class="card reveal" style="padding:32px 28px;">
+        <div style="width:64px;height:64px;background:linear-gradient(135deg,#8CC63E,#a8dc5a);border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:28px;margin-bottom:20px;box-shadow:0 8px 20px rgba(140,198,62,.3);">📚</div>
+        <h3 style="font-size:18px;font-weight:700;color:#1a1a2e;margin-bottom:10px;">Modul Pembelajaran Sistematik</h3>
+        <p style="font-size:14px;line-height:1.7;color:#6B7280;">Modul tersusun dari asas hingga maju — pelajar belajar langkah demi langkah dengan teori & aplikasi.</p>
+      </div>
+      <div class="card reveal" style="padding:32px 28px;">
+        <div style="width:64px;height:64px;background:linear-gradient(135deg,#ff6b6b,#ff8e53);border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:28px;margin-bottom:20px;box-shadow:0 8px 20px rgba(255,107,107,.28);">♟️</div>
+        <h3 style="font-size:18px;font-weight:700;color:#1a1a2e;margin-bottom:10px;">Set Catur Percuma</h3>
+        <p style="font-size:14px;line-height:1.7;color:#6B7280;">Setiap pelajar baru terima <strong style="color:#ff6b6b;">set catur berkualiti percuma</strong> semasa pendaftaran. Nilai RM 50+!</p>
+      </div>
+      <div class="card reveal" style="padding:32px 28px;background:linear-gradient(135deg,#EBF2FF,#f0f7ff);">
+        <div style="width:64px;height:64px;background:linear-gradient(135deg,#1E63D5,#4A8AFF);border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:28px;margin-bottom:20px;box-shadow:0 8px 20px rgba(30,99,213,.28);">🎓</div>
+        <h3 style="font-size:18px;font-weight:700;color:#1a1a2e;margin-bottom:10px;">1 Bulan Trial PERCUMA</h3>
+        <p style="font-size:14px;line-height:1.7;color:#6B7280;">Cuba selama <strong style="color:#1E63D5;">sebulan penuh tanpa bayaran</strong> — lihat sendiri perubahan pada anak anda!</p>
+      </div>
+      <div class="card reveal" style="padding:32px 28px;background:linear-gradient(135deg,#f0fae3,#ebfad6);">
+        <div style="width:64px;height:64px;background:linear-gradient(135deg,#8CC63E,#a8dc5a);border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:28px;margin-bottom:20px;box-shadow:0 8px 20px rgba(140,198,62,.3);">🏆</div>
+        <h3 style="font-size:18px;font-weight:700;color:#1a1a2e;margin-bottom:10px;">Pendedahan Pertandingan</h3>
+        <p style="font-size:14px;line-height:1.7;color:#6B7280;">Pelajar layak akan <strong style="color:#6fa82f;">mewakili akademi</strong> dalam pertandingan luaran peringkat daerah & negeri.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ JADUAL KELAS ═══════════════════════════ -->
+<section id="jadual" style="background:#F8FAFF;padding:100px 0;">
+  <div style="max-width:1100px;margin:0 auto;padding:0 28px;">
+    <div style="text-align:center;margin-bottom:60px;" class="reveal">
+      <span class="section-tag" style="background:#EBF2FF;color:#1E63D5;">Jadual Kelas</span>
+      <h2 class="h2-size" style="font-size:48px;font-weight:800;color:#1a1a2e;letter-spacing:-.03em;line-height:1.1;margin-bottom:16px;">Jadual Kelas CFK 2025</h2>
+      <p style="font-size:18px;line-height:1.75;color:#6B7280;max-width:520px;margin:0 auto;">Pilih masa & lokasi yang paling sesuai untuk anak anda. Kami ada 3 cawangan untuk kemudahan keluarga anda.</p>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:24px;" class="grid-sched">
+      <!-- CFK Klebang -->
+      <div class="card reveal" style="overflow:hidden;">
+        <div style="background:linear-gradient(135deg,#1E63D5,#4A8AFF);padding:28px 28px 24px;">
+          <div style="font-size:28px;margin-bottom:10px;">📍</div>
+          <h3 style="font-size:20px;font-weight:800;color:white;margin-bottom:4px;">CFK Klebang</h3>
+          <p style="font-size:13px;color:rgba(255,255,255,.72);">5B, Laluan Klebang 21, Klebang Perdana, 31200 Chemor, Perak</p>
+        </div>
+        <div style="padding:24px 28px;">
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <div style="display:flex;align-items:center;gap:14px;padding:14px;background:#EBF2FF;border-radius:12px;">
+              <div style="width:44px;height:44px;background:linear-gradient(135deg,#1E63D5,#4A8AFF);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;">📅</div>
+              <div>
+                <div style="font-family:'Poppins',sans-serif;font-size:14px;font-weight:700;color:#1a1a2e;">Sabtu & Ahad</div>
+                <div style="font-size:13px;color:#6B7280;margin-top:2px;">9:00 pagi – 12:00 tengah hari</div>
+              </div>
+            </div>
+          </div>
+          <a href="https://maps.app.goo.gl/kyhybzQyepfV4bjg7" target="_blank" style="display:flex;align-items:center;gap:8px;margin-top:20px;font-family:'Poppins',sans-serif;font-size:14px;font-weight:600;color:#1E63D5;text-decoration:none;transition:opacity .2s;" onmouseover="this.style.opacity='.7'" onmouseout="this.style.opacity='1'">🗺️ Lihat Lokasi di Google Maps →</a>
+        </div>
+      </div>
+
+      <!-- CFK Buntong -->
+      <div class="card reveal" style="overflow:hidden;border:2px solid #F5C400;box-shadow:0 8px 32px rgba(245,196,0,.15);">
+        <div style="background:linear-gradient(135deg,#F5C400,#ffd740);padding:28px 28px 24px;">
+          <div style="font-size:28px;margin-bottom:10px;">📍</div>
+          <h3 style="font-size:20px;font-weight:800;color:#0a2d75;margin-bottom:4px;">CFK Buntong</h3>
+          <p style="font-size:13px;color:rgba(10,45,117,.65);">171, Persiaran Raja Mazwin Selatan, 30100 Ipoh, Perak</p>
+        </div>
+        <div style="padding:24px 28px;">
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <div style="display:flex;align-items:center;gap:14px;padding:14px;background:#FFFBE6;border-radius:12px;">
+              <div style="width:44px;height:44px;background:linear-gradient(135deg,#F5C400,#ffd740);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;">📅</div>
+              <div>
+                <div style="font-family:'Poppins',sans-serif;font-size:14px;font-weight:700;color:#1a1a2e;">Sabtu</div>
+                <div style="font-size:13px;color:#6B7280;margin-top:2px;">8:00 malam – 10:00 malam</div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:14px;padding:14px;background:#FFFBE6;border-radius:12px;">
+              <div style="width:44px;height:44px;background:linear-gradient(135deg,#F5C400,#ffd740);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;">📅</div>
+              <div>
+                <div style="font-family:'Poppins',sans-serif;font-size:14px;font-weight:700;color:#1a1a2e;">Rabu</div>
+                <div style="font-size:13px;color:#6B7280;margin-top:2px;">8:00 malam – 10:00 malam</div>
+              </div>
+            </div>
+          </div>
+          <a href="https://maps.app.goo.gl/zxzhqin2XbJVacnr8" target="_blank" style="display:flex;align-items:center;gap:8px;margin-top:20px;font-family:'Poppins',sans-serif;font-size:14px;font-weight:600;color:#D4A900;text-decoration:none;transition:opacity .2s;" onmouseover="this.style.opacity='.7'" onmouseout="this.style.opacity='1'">🗺️ Lihat Lokasi di Google Maps →</a>
+        </div>
+      </div>
+
+      <!-- Yosh Sri Iskandar -->
+      <div class="card reveal" style="overflow:hidden;">
+        <div style="background:linear-gradient(135deg,#8CC63E,#a8dc5a);padding:28px 28px 24px;">
+          <div style="font-size:28px;margin-bottom:10px;">📍</div>
+          <h3 style="font-size:20px;font-weight:800;color:white;margin-bottom:4px;">Yosh Sri Iskandar</h3>
+          <p style="font-size:13px;color:rgba(255,255,255,.78);">244, Persiaran SIBC 8, Bandar Seri Iskandar, 32600 Bota, Perak</p>
+        </div>
+        <div style="padding:24px 28px;">
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <div style="display:flex;align-items:center;gap:14px;padding:14px;background:#f0fae3;border-radius:12px;">
+              <div style="width:44px;height:44px;background:linear-gradient(135deg,#8CC63E,#a8dc5a);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;">📅</div>
+              <div>
+                <div style="font-family:'Poppins',sans-serif;font-size:14px;font-weight:700;color:#1a1a2e;">Khamis</div>
+                <div style="font-size:13px;color:#6B7280;margin-top:2px;">8:30 malam – 10:00 malam</div>
+              </div>
+            </div>
+          </div>
+          <a href="https://maps.app.goo.gl/9bDd3FFDjwx5QhB39" target="_blank" style="display:flex;align-items:center;gap:8px;margin-top:20px;font-family:'Poppins',sans-serif;font-size:14px;font-weight:600;color:#6fa82f;text-decoration:none;transition:opacity .2s;" onmouseover="this.style.opacity='.7'" onmouseout="this.style.opacity='1'">🗺️ Lihat Lokasi di Google Maps →</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- One-Price Policy Banner -->
+    <div class="reveal" style="margin-top:40px;background:linear-gradient(135deg,#0a2d75,#1E63D5);border-radius:24px;padding:36px 40px;display:flex;align-items:center;gap:28px;flex-wrap:wrap;">
+      <div style="font-size:48px;">💡</div>
+      <div style="flex:1;min-width:240px;">
+        <h3 style="font-family:'Poppins',sans-serif;font-size:22px;font-weight:800;color:white;margin-bottom:8px;">Polisi Satu Harga — Hadiri Mana-Mana Cawangan!</h3>
+        <p style="font-size:15px;line-height:1.7;color:rgba(255,255,255,.78);">Bayar sekali, hadiri kelas di Klebang, Buntong atau Sri Iskandar — sesuka hati, tanpa kos tambahan. Fleksibel untuk keluarga anda!</p>
+      </div>
+      <a href="#yuran" class="btn-y" style="font-size:15px;padding:14px 28px;white-space:nowrap;">Lihat Yuran →</a>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ HOW IT WORKS ═══════════════════════════ -->
+<section id="why" style="background:white;padding:100px 0;">
+  <div style="max-width:1200px;margin:0 auto;padding:0 28px;">
+    <div style="text-align:center;margin-bottom:60px;" class="reveal">
+      <span class="section-tag" style="background:#FFFBE6;color:#D4A900;">How It Works</span>
+      <h2 class="h2-size" style="font-size:48px;font-weight:800;color:#1a1a2e;letter-spacing:-.03em;line-height:1.1;margin-bottom:16px;">Get Started in 3 Simple Steps</h2>
+      <p style="font-size:18px;line-height:1.75;color:#6B7280;max-width:500px;margin:0 auto;">Joining CFK is easy. We make onboarding smooth and welcoming for every family.</p>
+    </div>
+
+    <div class="steps-grid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:40px;position:relative;">
+      <div class="step-line" style="position:absolute;top:48px;left:calc(16.67% + 20px);right:calc(16.67% + 20px);height:2px;background:linear-gradient(to right,#1E63D5,#F5C400,#8CC63E);border-radius:2px;z-index:0;"></div>
+
+      <div style="text-align:center;position:relative;z-index:1;" class="reveal">
+        <div style="width:96px;height:96px;background:linear-gradient(135deg,#1E63D5,#4A8AFF);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 24px;font-size:38px;box-shadow:0 12px 32px rgba(30,99,213,.3);border:4px solid white;">📝</div>
+        <div style="font-family:'Poppins',sans-serif;font-size:11px;font-weight:700;color:#1E63D5;letter-spacing:.12em;text-transform:uppercase;margin-bottom:8px;">Step 01</div>
+        <h3 style="font-size:21px;font-weight:700;color:#1a1a2e;margin-bottom:10px;">Register Online</h3>
+        <p style="font-size:15px;line-height:1.7;color:#6B7280;">Fill in the quick registration form below. Takes less than 2 minutes!</p>
+      </div>
+
+      <div style="text-align:center;position:relative;z-index:1;" class="reveal">
+        <div style="width:96px;height:96px;background:linear-gradient(135deg,#F5C400,#ffd740);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 24px;font-size:38px;box-shadow:0 12px 32px rgba(245,196,0,.38);border:4px solid white;">🎯</div>
+        <div style="font-family:'Poppins',sans-serif;font-size:11px;font-weight:700;color:#D4A900;letter-spacing:.12em;text-transform:uppercase;margin-bottom:8px;">Step 02</div>
+        <h3 style="font-size:21px;font-weight:700;color:#1a1a2e;margin-bottom:10px;">Free Trial Class</h3>
+        <p style="font-size:15px;line-height:1.7;color:#6B7280;">Your child attends a free 60-minute trial class. No commitment needed.</p>
+      </div>
+
+      <div style="text-align:center;position:relative;z-index:1;" class="reveal">
+        <div style="width:96px;height:96px;background:linear-gradient(135deg,#8CC63E,#a8dc5a);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 24px;font-size:38px;box-shadow:0 12px 32px rgba(140,198,62,.32);border:4px solid white;">🏆</div>
+        <div style="font-family:'Poppins',sans-serif;font-size:11px;font-weight:700;color:#6fa82f;letter-spacing:.12em;text-transform:uppercase;margin-bottom:8px;">Step 03</div>
+        <h3 style="font-size:21px;font-weight:700;color:#1a1a2e;margin-bottom:10px;">Start Learning</h3>
+        <p style="font-size:15px;line-height:1.7;color:#6B7280;">Join the program that fits your child best and start the journey to greatness!</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ TESTIMONIALS ═══════════════════════════ -->
+<section id="testimonials" style="background:#F8FAFF;padding:100px 0;">
+  <div style="max-width:1200px;margin:0 auto;padding:0 28px;">
+    <div style="text-align:center;margin-bottom:60px;" class="reveal">
+      <span class="section-tag" style="background:#EBF2FF;color:#1E63D5;">Success Stories</span>
+      <h2 class="h2-size" style="font-size:48px;font-weight:800;color:#1a1a2e;letter-spacing:-.03em;line-height:1.1;margin-bottom:16px;">What Parents Are Saying</h2>
+      <p style="font-size:18px;line-height:1.75;color:#6B7280;max-width:500px;margin:0 auto;">Real stories from parents who have seen incredible transformation in their children.</p>
+    </div>
+
+    <div class="grid-3">
+      <div class="card reveal" style="padding:32px;">
+        <div style="color:#F5C400;font-size:18px;letter-spacing:2px;margin-bottom:16px;">★★★★★</div>
+        <p style="font-size:16px;line-height:1.85;color:#374151;margin-bottom:24px;font-style:italic;">"My son Asyraf started CFK at age 7. In just 6 months, his concentration in school improved dramatically. His teacher even asked what changed! Chess has been life-changing for him."</p>
+        <div style="display:flex;align-items:center;gap:14px;padding-top:20px;border-top:1px solid #F3F4F6;">
+          <div style="width:46px;height:46px;background:linear-gradient(135deg,#1E63D5,#4A8AFF);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;">👩</div>
+          <div>
+            <div style="font-family:'Poppins',sans-serif;font-size:15px;font-weight:700;color:#1a1a2e;">Puan Faridah</div>
+            <div style="font-size:13px;color:#9CA3AF;margin-top:2px;">Parent of Asyraf, 8 · Ipoh, Perak</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card reveal" style="padding:32px;border:2px solid #F5C400;box-shadow:0 4px 24px rgba(245,196,0,.14);">
+        <div style="color:#F5C400;font-size:18px;letter-spacing:2px;margin-bottom:16px;">★★★★★</div>
+        <p style="font-size:16px;line-height:1.85;color:#374151;margin-bottom:24px;font-style:italic;">"The coaches at CFK are amazing with kids. My daughter Hana was shy before, but now she's competing in tournaments! The confidence she has gained is absolutely priceless."</p>
+        <div style="display:flex;align-items:center;gap:14px;padding-top:20px;border-top:1px solid #F3F4F6;">
+          <div style="width:46px;height:46px;background:linear-gradient(135deg,#F5C400,#ffd740);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;">👨</div>
+          <div>
+            <div style="font-family:'Poppins',sans-serif;font-size:15px;font-weight:700;color:#1a1a2e;">Encik Rizal</div>
+            <div style="font-size:13px;color:#9CA3AF;margin-top:2px;">Parent of Hana, 10 · Klebang, Perak</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card reveal" style="padding:32px;">
+        <div style="color:#F5C400;font-size:18px;letter-spacing:2px;margin-bottom:16px;">★★★★★</div>
+        <p style="font-size:16px;line-height:1.85;color:#374151;margin-bottom:24px;font-style:italic;">"Harith joined the King Program and recently won 2nd place at the National Junior Championship. The structured training and dedicated coaches made all the difference. Highly recommended!"</p>
+        <div style="display:flex;align-items:center;gap:14px;padding-top:20px;border-top:1px solid #F3F4F6;">
+          <div style="width:46px;height:46px;background:linear-gradient(135deg,#8CC63E,#a8dc5a);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;">👩</div>
+          <div>
+            <div style="font-family:'Poppins',sans-serif;font-size:15px;font-weight:700;color:#1a1a2e;">Puan Siti Aisyah</div>
+            <div style="font-size:13px;color:#9CA3AF;margin-top:2px;">Parent of Harith, 15 · Tambun, Perak</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ YURAN ═══════════════════════════ -->
+<section id="yuran" style="background:white;padding:100px 0;">
+  <div style="max-width:1100px;margin:0 auto;padding:0 28px;">
+    <div style="text-align:center;margin-bottom:60px;" class="reveal">
+      <span class="section-tag" style="background:#f0fae3;color:#6fa82f;">Yuran & Bayaran</span>
+      <h2 class="h2-size" style="font-size:48px;font-weight:800;color:#1a1a2e;letter-spacing:-.03em;line-height:1.1;margin-bottom:16px;">Yuran Yang Berpatutan</h2>
+      <p style="font-size:18px;line-height:1.75;color:#6B7280;max-width:520px;margin:0 auto;">Pelaburan terbaik untuk masa depan anak anda — berkualiti tinggi dengan harga yang mampu milik.</p>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start;" class="fees-grid">
+      <!-- Fee cards -->
+      <div class="reveal">
+        <div style="display:flex;flex-direction:column;gap:16px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;background:#EBF2FF;border-radius:16px;padding:20px 24px;">
+            <div style="display:flex;align-items:center;gap:14px;">
+              <div style="width:44px;height:44px;background:linear-gradient(135deg,#1E63D5,#4A8AFF);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;">📋</div>
+              <div>
+                <div style="font-family:'Poppins',sans-serif;font-size:15px;font-weight:700;color:#1a1a2e;">Yuran Pendaftaran</div>
+                <div style="font-size:13px;color:#6B7280;margin-top:2px;">Bayaran sekali sahaja</div>
+              </div>
+            </div>
+            <div style="font-family:'Poppins',sans-serif;font-size:24px;font-weight:900;color:#1E63D5;">RM 30</div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;background:#FFFBE6;border-radius:16px;padding:20px 24px;">
+            <div style="display:flex;align-items:center;gap:14px;">
+              <div style="width:44px;height:44px;background:linear-gradient(135deg,#F5C400,#ffd740);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;">🪪</div>
+              <div>
+                <div style="font-family:'Poppins',sans-serif;font-size:15px;font-weight:700;color:#1a1a2e;">Yuran Keahlian</div>
+                <div style="font-size:13px;color:#6B7280;margin-top:2px;">Bayaran sekali sahaja</div>
+              </div>
+            </div>
+            <div style="font-family:'Poppins',sans-serif;font-size:24px;font-weight:900;color:#D4A900;">RM 30</div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;background:#f0fae3;border-radius:16px;padding:20px 24px;">
+            <div style="display:flex;align-items:center;gap:14px;">
+              <div style="width:44px;height:44px;background:linear-gradient(135deg,#8CC63E,#a8dc5a);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;">📖</div>
+              <div>
+                <div style="font-family:'Poppins',sans-serif;font-size:15px;font-weight:700;color:#1a1a2e;">Buku Modul</div>
+                <div style="font-size:13px;color:#6B7280;margin-top:2px;">Bayaran sekali sahaja</div>
+              </div>
+            </div>
+            <div style="font-family:'Poppins',sans-serif;font-size:24px;font-weight:900;color:#6fa82f;">RM 10</div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;background:linear-gradient(135deg,#0a2d75,#1E63D5);border-radius:16px;padding:20px 24px;">
+            <div style="display:flex;align-items:center;gap:14px;">
+              <div style="width:44px;height:44px;background:rgba(255,255,255,.2);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;">📅</div>
+              <div>
+                <div style="font-family:'Poppins',sans-serif;font-size:15px;font-weight:700;color:white;">Yuran Bulanan</div>
+                <div style="font-size:13px;color:rgba(255,255,255,.65);margin-top:2px;">Semua cawangan — 1 harga</div>
+              </div>
+            </div>
+            <div style="font-family:'Poppins',sans-serif;font-size:28px;font-weight:900;color:#F5C400;">RM 70</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Payment info -->
+      <div class="reveal">
+        <div class="card" style="padding:36px;">
+          <h3 style="font-size:20px;font-weight:800;color:#1a1a2e;margin-bottom:6px;">Maklumat Pembayaran</h3>
+          <p style="font-size:14px;color:#6B7280;margin-bottom:24px;">Bayaran boleh dibuat melalui akaun berikut:</p>
+          <div style="background:#F8FAFF;border-radius:16px;padding:20px;margin-bottom:20px;border:2px solid #EBF2FF;">
+            <div style="font-size:13px;color:#9CA3AF;font-weight:600;margin-bottom:6px;">MAYBANK</div>
+            <div style="font-family:'Poppins',sans-serif;font-size:26px;font-weight:900;color:#1E63D5;letter-spacing:.05em;">158015108369</div>
+            <div style="font-size:14px;color:#374151;font-weight:600;margin-top:8px;">Khatib bin Md Yan</div>
+          </div>
+          <div style="background:#f0fae3;border-radius:14px;padding:16px;margin-bottom:24px;">
+            <p style="font-size:13px;color:#6B7280;line-height:1.7;"><strong style="color:#6fa82f;">⚠️ Nota:</strong> Sila hantar resit bayaran melalui WhatsApp selepas transfer. Slot akan disahkan dalam masa 24 jam.</p>
+          </div>
+          <a href="https://wa.me/60195727276" target="_blank" class="btn-y" style="display:block;text-align:center;width:100%;font-size:15px;padding:14px;">📲 WhatsApp Untuk Bayaran</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ REGISTER CTA ═══════════════════════════ -->
+<section id="register" style="background:linear-gradient(140deg,#0a2d75 0%,#1E63D5 60%,#1247b8 100%);padding:100px 0;position:relative;overflow:hidden;">
+  <div class="chess-bg" style="position:absolute;inset:0;opacity:.05;"></div>
+  <div style="position:absolute;top:-80px;right:-80px;width:480px;height:480px;background:radial-gradient(circle,rgba(245,196,0,.15) 0%,transparent 70%);border-radius:50%;pointer-events:none;"></div>
+  <div style="position:absolute;bottom:-80px;left:-80px;width:380px;height:380px;background:radial-gradient(circle,rgba(140,198,62,.14) 0%,transparent 70%);border-radius:50%;pointer-events:none;"></div>
+
+  <div style="max-width:800px;margin:0 auto;padding:0 28px;position:relative;z-index:2;text-align:center;">
+    <div class="reveal">
+      <div style="display:inline-flex;align-items:center;gap:8px;background:rgba(245,196,0,.18);border:1px solid rgba(245,196,0,.3);border-radius:50px;padding:8px 20px;margin-bottom:22px;">
+        <span style="font-size:15px;">‼️</span>
+        <span style="font-family:'Poppins',sans-serif;font-size:12px;font-weight:700;color:#F5C400;letter-spacing:.07em;text-transform:uppercase;">Pendaftaran Terbuka 2025</span>
+      </div>
+      <h2 class="h2-size" style="font-size:52px;font-weight:900;color:white;letter-spacing:-.03em;line-height:1.1;margin-bottom:20px;">
+        Daftar Sekarang,<br><span class="txt-yellow">1 Bulan PERCUMA!</span>
+      </h2>
+      <p style="font-size:18px;line-height:1.8;color:rgba(255,255,255,.78);max-width:560px;margin:0 auto 16px;">Anak anda dapat <strong style="color:#F5C400;">1 bulan kelas percubaan PERCUMA</strong> + set catur berkualiti percuma semasa pendaftaran. Tempat terhad!</p>
+      <p style="font-size:15px;color:rgba(255,255,255,.55);margin-bottom:44px;">Kelas ditutup apabila kapasiti penuh. Daftar sebelum terlambat!</p>
+
+      <div style="display:flex;flex-direction:column;align-items:center;gap:16px;">
+        <a href="https://forms.gle/cySXhSezJeB1M3JH9" target="_blank" class="btn-y" style="font-size:18px;padding:20px 48px;border-radius:18px;display:inline-block;">
+          📝 Daftar Online Sekarang →
+        </a>
+        <a href="https://wa.me/60195727276" target="_blank" class="btn-o" style="font-size:16px;padding:14px 36px;">
+          📲 Tanya Melalui WhatsApp
+        </a>
+      </div>
+
+      <div style="margin-top:48px;display:flex;align-items:center;justify-content:center;gap:40px;flex-wrap:wrap;padding-top:40px;border-top:1px solid rgba(255,255,255,.15);">
+        <div style="text-align:center;">
+          <div style="font-family:'Poppins',sans-serif;font-size:28px;font-weight:800;color:#F5C400;">♟️ PERCUMA</div>
+          <div style="font-size:13px;color:rgba(255,255,255,.6);margin-top:4px;">Set Catur Berkualiti</div>
+        </div>
+        <div style="width:1px;height:48px;background:rgba(255,255,255,.15);"></div>
+        <div style="text-align:center;">
+          <div style="font-family:'Poppins',sans-serif;font-size:28px;font-weight:800;color:#F5C400;">1 Bulan</div>
+          <div style="font-size:13px;color:rgba(255,255,255,.6);margin-top:4px;">Trial Class Percuma</div>
+        </div>
+        <div style="width:1px;height:48px;background:rgba(255,255,255,.15);"></div>
+        <div style="text-align:center;">
+          <div style="font-family:'Poppins',sans-serif;font-size:28px;font-weight:800;color:#F5C400;">RM 70</div>
+          <div style="font-size:13px;color:rgba(255,255,255,.6);margin-top:4px;">Yuran Bulanan Sahaja</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ CONTACT ═══════════════════════════ -->
+<section id="contact" style="background:white;padding:100px 0;">
+  <div style="max-width:1200px;margin:0 auto;padding:0 28px;">
+    <div class="grid-2">
+      <div class="reveal">
+        <span class="section-tag" style="background:#EBF2FF;color:#1E63D5;">Contact Us</span>
+        <h2 class="h2-size" style="font-size:44px;font-weight:800;color:#1a1a2e;letter-spacing:-.03em;line-height:1.1;margin-bottom:18px;">We'd Love to Hear from You</h2>
+        <p style="font-size:17px;line-height:1.75;color:#6B7280;margin-bottom:40px;">Have questions about our programs? Our friendly team is ready to help you find the perfect fit for your child.</p>
+
+        <div style="display:flex;flex-direction:column;gap:22px;">
+          <div style="display:flex;align-items:center;gap:18px;">
+            <div style="width:54px;height:54px;background:#EBF2FF;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;">📍</div>
+            <div>
+              <div style="font-family:'Poppins',sans-serif;font-size:16px;font-weight:700;color:#1a1a2e;">Our Location</div>
+              <div style="font-size:15px;color:#6B7280;margin-top:3px;">5B, Laluan Klebang 21, Klebang Perdana, 31200 Chemor, Perak</div>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:18px;">
+            <div style="width:54px;height:54px;background:#FFFBE6;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;">📱</div>
+            <div>
+              <div style="font-family:'Poppins',sans-serif;font-size:16px;font-weight:700;color:#1a1a2e;">WhatsApp Us</div>
+              <div style="font-size:15px;color:#6B7280;margin-top:3px;">+60 19-572 7276</div>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:18px;">
+            <div style="width:54px;height:54px;background:#f0fae3;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;">📧</div>
+            <div>
+              <div style="font-family:'Poppins',sans-serif;font-size:16px;font-weight:700;color:#1a1a2e;">Email Us</div>
+              <div style="font-size:15px;color:#6B7280;margin-top:3px;">chessforkids80@gmail.com</div>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:18px;">
+            <div style="width:54px;height:54px;background:#EBF2FF;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;">🕐</div>
+            <div>
+              <div style="font-family:'Poppins',sans-serif;font-size:16px;font-weight:700;color:#1a1a2e;">Class Hours</div>
+              <div style="font-size:15px;color:#6B7280;margin-top:3px;">Monday – Saturday: 9am – 7pm</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="reveal" style="background:linear-gradient(135deg,#EBF2FF,#F0F7FF);border-radius:28px;padding:56px 40px;text-align:center;box-shadow:0 4px 24px rgba(30,99,213,.08);">
+        <div style="font-size:72px;margin-bottom:22px;line-height:1;">🏫</div>
+        <h3 style="font-size:24px;font-weight:700;color:#1a1a2e;margin-bottom:12px;">Visit Our Academy</h3>
+        <p style="font-size:16px;line-height:1.75;color:#6B7280;margin-bottom:32px;">Jom lawat akademi kami di Klebang Perdana, Chemor, Perak. Kelas percubaan ada setiap hujung minggu!</p>
+        <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+          <a href="https://wa.me/60195727276" class="btn-y" style="font-size:15px;padding:12px 22px;">WhatsApp Sekarang</a>
+          <a href="https://www.facebook.com/chessforkid" target="_blank" class="btn-b" style="font-size:15px;padding:12px 22px;">Facebook CFK</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ FOOTER ═══════════════════════════ -->
+<footer style="background:#0a2d75;padding:80px 0 36px;position:relative;overflow:hidden;">
+  <div class="chess-bg" style="position:absolute;inset:0;opacity:.04;"></div>
+  <div style="max-width:1200px;margin:0 auto;padding:0 28px;position:relative;z-index:2;">
+    <div class="grid-footer" style="margin-bottom:60px;">
+      <div class="footer-brand-col">
+        <img src="LOGOCFK.jpeg" alt="Chess For Kids" style="height:68px;width:auto;margin-bottom:18px;border-radius:10px;mix-blend-mode:screen;">
+        <p style="font-size:15px;line-height:1.8;color:rgba(255,255,255,.55);max-width:280px;margin-bottom:26px;">Malaysia's most trusted kids chess academy. Inspiring young minds through the beautiful game of chess.</p>
+        <div style="display:flex;gap:10px;">
+          <a href="https://www.facebook.com/chessforkid" target="_blank" style="width:38px;height:38px;background:rgba(255,255,255,.1);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px;text-decoration:none;transition:background .2s,transform .2s;" onmouseover="this.style.background='rgba(245,196,0,.22)';this.style.transform='translateY(-2px)'" onmouseout="this.style.background='rgba(255,255,255,.1)';this.style.transform='translateY(0)'">📘</a>
+          <a href="#" style="width:38px;height:38px;background:rgba(255,255,255,.1);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px;text-decoration:none;transition:background .2s,transform .2s;" onmouseover="this.style.background='rgba(245,196,0,.22)';this.style.transform='translateY(-2px)'" onmouseout="this.style.background='rgba(255,255,255,.1)';this.style.transform='translateY(0)'">📸</a>
+          <a href="#" style="width:38px;height:38px;background:rgba(255,255,255,.1);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px;text-decoration:none;transition:background .2s,transform .2s;" onmouseover="this.style.background='rgba(245,196,0,.22)';this.style.transform='translateY(-2px)'" onmouseout="this.style.background='rgba(255,255,255,.1)';this.style.transform='translateY(0)'">▶️</a>
+        </div>
+      </div>
+
+      <div>
+        <h4 style="font-size:15px;font-weight:700;color:white;margin-bottom:18px;">Quick Links</h4>
+        <ul style="list-style:none;padding:0;display:flex;flex-direction:column;gap:11px;">
+          <li><a href="#about" style="font-size:15px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .2s;" onmouseover="this.style.color='#F5C400'" onmouseout="this.style.color='rgba(255,255,255,.55)'">About Us</a></li>
+          <li><a href="#programs" style="font-size:15px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .2s;" onmouseover="this.style.color='#F5C400'" onmouseout="this.style.color='rgba(255,255,255,.55)'">Programs</a></li>
+          <li><a href="#why" style="font-size:15px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .2s;" onmouseover="this.style.color='#F5C400'" onmouseout="this.style.color='rgba(255,255,255,.55)'">Why Chess</a></li>
+          <li><a href="#testimonials" style="font-size:15px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .2s;" onmouseover="this.style.color='#F5C400'" onmouseout="this.style.color='rgba(255,255,255,.55)'">Success Stories</a></li>
+          <li><a href="#contact" style="font-size:15px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .2s;" onmouseover="this.style.color='#F5C400'" onmouseout="this.style.color='rgba(255,255,255,.55)'">Contact</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 style="font-size:15px;font-weight:700;color:white;margin-bottom:18px;">Programs</h4>
+        <ul style="list-style:none;padding:0;display:flex;flex-direction:column;gap:11px;">
+          <li><a href="#programs" style="font-size:15px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .2s;" onmouseover="this.style.color='#F5C400'" onmouseout="this.style.color='rgba(255,255,255,.55)'">♙ Pawn (Ages 5–8)</a></li>
+          <li><a href="#programs" style="font-size:15px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .2s;" onmouseover="this.style.color='#F5C400'" onmouseout="this.style.color='rgba(255,255,255,.55)'">♞ Knight (Ages 9–12)</a></li>
+          <li><a href="#programs" style="font-size:15px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .2s;" onmouseover="this.style.color='#F5C400'" onmouseout="this.style.color='rgba(255,255,255,.55)'">♔ King (Ages 13–17)</a></li>
+          <li><a href="#register" style="font-size:15px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .2s;" onmouseover="this.style.color='#F5C400'" onmouseout="this.style.color='rgba(255,255,255,.55)'">Free Trial Class</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 style="font-size:15px;font-weight:700;color:white;margin-bottom:18px;">Contact</h4>
+        <ul style="list-style:none;padding:0;display:flex;flex-direction:column;gap:12px;">
+          <li style="font-size:14px;color:rgba(255,255,255,.55);">📍 Klebang Perdana, Chemor, Perak</li>
+          <li style="font-size:14px;color:rgba(255,255,255,.55);">📱 019-572 7276</li>
+          <li style="font-size:14px;color:rgba(255,255,255,.55);">📧 chessforkids80@gmail.com</li>
+          <li style="font-size:14px;color:rgba(255,255,255,.55);">🌐 facebook.com/chessforkid</li>
+        </ul>
+      </div>
+    </div>
+
+    <div style="border-top:1px solid rgba(255,255,255,.1);padding-top:28px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;">
+      <p style="font-size:14px;color:rgba(255,255,255,.35);">© 2026 Chess For Kids (CFK) · Klebang Perdana, Chemor, Perak. All rights reserved.</p>
+      <div style="display:flex;gap:24px;">
+        <a href="#" style="font-size:14px;color:rgba(255,255,255,.35);text-decoration:none;transition:color .2s;" onmouseover="this.style.color='rgba(255,255,255,.7)'" onmouseout="this.style.color='rgba(255,255,255,.35)'">Privacy Policy</a>
+        <a href="#" style="font-size:14px;color:rgba(255,255,255,.35);text-decoration:none;transition:color .2s;" onmouseover="this.style.color='rgba(255,255,255,.7)'" onmouseout="this.style.color='rgba(255,255,255,.35)'">Terms of Service</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Navbar scroll
+  const navbar = document.getElementById('navbar');
+  const navLinks = document.querySelectorAll('.nav-link');
+  const mobBtn = document.getElementById('mob-btn');
+
+  window.addEventListener('scroll', () => {
+    if (window.scrollY > 80) {
+      navbar.style.background = 'rgba(10,45,117,.96)';
+      navbar.style.backdropFilter = 'blur(20px)';
+      navbar.style.boxShadow = '0 4px 28px rgba(0,0,0,.25)';
+      navbar.style.padding = '12px 0';
+    } else {
+      navbar.style.background = 'transparent';
+      navbar.style.backdropFilter = 'none';
+      navbar.style.boxShadow = 'none';
+      navbar.style.padding = '18px 0';
+    }
+  });
+
+  // Smooth scroll
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      const href = a.getAttribute('href');
+      if (href === '#') return;
+      const target = document.querySelector(href);
+      if (target) { e.preventDefault(); target.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    });
+  });
+
+
+  // Scroll reveal
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('in'); });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
+
